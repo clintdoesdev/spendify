@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, Check, ChevronDown, Link2 } from "lucide-react";
 
-import { CountUp } from "@/components/motion/CountUp";
 import { BankAvatar, Card, CardTitle, Eyebrow, PillButton, Switch } from "@/components/ui/kit";
-import type { InflowSummary, YearRow } from "@/lib/inflow/aggregate";
+import type { InflowSummary } from "@/lib/inflow/aggregate";
 import {
   EXCLUSION_REASONS,
   INFLOW_SOURCES,
@@ -59,7 +58,7 @@ export function Reconciliation({
           <div>
             <p className="text-[14px] text-forest-soft">True Inflow</p>
             <p className="mt-1 text-[32px] leading-none font-black tracking-[-0.04em] text-lime tabular-nums sm:text-[40px]">
-              <CountUp value={summary.total} />
+              {formatNaira(summary.total)}
             </p>
           </div>
           <p className="text-right text-[14px] text-forest-soft tabular-nums">
@@ -139,7 +138,7 @@ export function SourceList({
   const max = Math.max(...INFLOW_SOURCES.map((s) => summary.bySource[s]), 1);
 
   return (
-    <Card className="h-full" data-reveal>
+    <Card className="h-full">
       <CardTitle title="Where it came from" subtitle="Tap a source to trace it through the chart." />
       <ul className="mt-6 space-y-1">
         {INFLOW_SOURCES.map((source) => {
@@ -179,127 +178,6 @@ export function SourceList({
         })}
       </ul>
     </Card>
-  );
-}
-
-export function BankList({ summary }: { summary: InflowSummary }) {
-  const total = summary.total || 1;
-  return (
-    <Card data-reveal>
-      <CardTitle title="Where it landed" subtitle="True Inflow by account" />
-      <ul className="mt-6 divide-y divide-hairline">
-        {summary.byAccount.map(({ account, amount }) => (
-          <li key={account.id} className="flex items-center gap-3 py-3.5 first:pt-0 last:pb-0">
-            <BankAvatar account={account} size={36} />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[16px] text-ink">{account.institution}</span>
-              <span className="block text-[14px] text-ink-faint">
-                {account.label} ·· {account.last4}
-              </span>
-            </span>
-            <span className="text-right tabular-nums">
-              <span className="block text-[16px] font-semibold text-ink">{formatNairaCompact(amount)}</span>
-              <span className="block text-[13px] text-ink-faint">{formatPercent(amount / total)}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
-}
-
-export function PayerList({ summary }: { summary: InflowSummary }) {
-  const total = summary.total || 1;
-  return (
-    <Card data-reveal>
-      <CardTitle title="Who paid you" subtitle="Top senders this period" />
-      <ol className="mt-6 divide-y divide-hairline">
-        {summary.topPayers.map((payer, i) => (
-          <li key={payer.name} className="flex items-center gap-3 py-3.5 first:pt-0 last:pb-0">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-raised text-[14px] font-semibold text-ink tabular-nums">
-              {i + 1}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[16px] text-ink">{payer.name}</span>
-              <span className="block text-[14px] text-ink-faint">
-                {sourceLabel[payer.source]} · {payer.count}×
-              </span>
-            </span>
-            <span className="text-right tabular-nums">
-              <span className="block text-[16px] font-semibold text-ink">{formatNairaCompact(payer.amount)}</span>
-              <span className="block text-[13px] text-ink-faint">{formatPercent(payer.amount / total)}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </Card>
-  );
-}
-
-export function YearList({
-  rows,
-  activeYear,
-  onSelect,
-}: {
-  rows: YearRow[];
-  activeYear: number | null;
-  onSelect: (year: number) => void;
-}) {
-  const max = Math.max(...rows.map((r) => r.total), 1);
-  return (
-    <Card data-reveal>
-      <CardTitle title="Year by year" subtitle="Real growth is after inflation." />
-      <div className="mt-6">
-        <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 pb-2 text-[12px] font-medium tracking-[0.075em] text-ink-faint uppercase">
-          <span>Year</span>
-          <span className="w-14 text-right">Growth</span>
-          <span className="w-14 text-right">Real</span>
-        </div>
-        {rows.map((row) => {
-          const active = activeYear === row.year;
-          return (
-            <button
-              key={row.year}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onSelect(row.year)}
-              className={cn(
-                "-mx-3 grid w-[calc(100%+1.5rem)] grid-cols-[1fr_auto_auto] items-center gap-x-4 rounded-2xl px-3 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none",
-                active ? "bg-raised" : "hover:bg-raised/70"
-              )}
-            >
-              <span className="min-w-0">
-                <span className="flex items-baseline gap-2">
-                  <span className={cn("text-[16px] font-semibold", active ? "text-brand" : "text-ink")}>
-                    {row.year}
-                  </span>
-                  <span className="text-[15px] text-ink tabular-nums">{formatNairaCompact(row.total)}</span>
-                  {row.months < 12 && <span className="text-[12px] text-ink-faint">to date</span>}
-                </span>
-                <span className="mt-1.5 block h-1 rounded-full bg-hairline">
-                  <span
-                    className={cn("block h-full rounded-full transition-[width] duration-700 ease-out", active ? "bg-brand" : "bg-ink/70")}
-                    style={{ width: `${(row.total / max) * 100}%` }}
-                  />
-                </span>
-              </span>
-              <Growth value={row.growth} />
-              <Growth value={row.realGrowth} />
-            </button>
-          );
-        })}
-      </div>
-    </Card>
-  );
-}
-
-function Growth({ value }: { value: number | null }) {
-  if (value === null) return <span className="w-14 text-right text-ink-faint">—</span>;
-  return (
-    <span className={cn("w-14 text-right text-[14px] font-semibold tabular-nums", value >= 0 ? "text-gain" : "text-loss")}>
-      {value >= 0 ? "+" : "−"}
-      {formatPercent(Math.abs(value))}
-    </span>
   );
 }
 

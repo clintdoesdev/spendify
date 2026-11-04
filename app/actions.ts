@@ -13,7 +13,6 @@ import * as repo from "@/lib/data/repo";
 import { DemoModeError, requireUserId } from "@/lib/data/workspace";
 import { getDb } from "@/lib/db/client";
 import { isLiveMode } from "@/lib/env";
-import { SPEND_CATEGORIES } from "@/lib/finance/categorize";
 import { fingerprintLines } from "@/lib/import/fingerprint";
 import { EXCLUSION_REASONS } from "@/lib/inflow/types";
 
@@ -106,66 +105,6 @@ export async function savePrefsAction(input: z.input<typeof prefsInput>) {
     const patch = prefsInput.parse(input);
     if (patch.ownNames) patch.ownNames = patch.ownNames.map((n) => n.toUpperCase());
     await repo.savePrefs(getDb(), userId, patch);
-    refreshAll();
-    return { ok: true };
-  });
-}
-
-// Budgets
-
-export async function saveBudgetAction(input: { category: string; monthlyLimit: number }) {
-  return run(async (userId) => {
-    const { category, monthlyLimit } = z
-      .object({ category: z.enum(SPEND_CATEGORIES), monthlyLimit: money })
-      .parse(input);
-    await repo.upsertBudget(getDb(), userId, category, monthlyLimit);
-    refreshAll();
-    return { ok: true };
-  });
-}
-
-export async function deleteBudgetAction(budgetId: string) {
-  return run(async (userId) => {
-    await repo.deleteBudget(getDb(), userId, z.string().uuid().parse(budgetId));
-    refreshAll();
-    return { ok: true };
-  });
-}
-
-// Goals
-
-export async function createGoalAction(input: { name: string; target: number; saved: number; deadline: string | null }) {
-  return run(async (userId) => {
-    const goal = z
-      .object({
-        name: z.string().trim().min(1, "Name the goal").max(60),
-        target: money,
-        saved: z.number().finite().min(0).max(1e12),
-        deadline: isoDate.nullable(),
-      })
-      .parse(input);
-    await repo.createGoal(getDb(), userId, goal);
-    refreshAll();
-    return { ok: true };
-  });
-}
-
-export async function addToGoalAction(goalId: string, amount: number) {
-  return run(async (userId) => {
-    await repo.addToGoal(
-      getDb(),
-      userId,
-      z.string().uuid().parse(goalId),
-      z.number().finite().refine((n) => n !== 0 && Math.abs(n) <= 1e12, "Enter an amount").parse(amount)
-    );
-    refreshAll();
-    return { ok: true };
-  });
-}
-
-export async function deleteGoalAction(goalId: string) {
-  return run(async (userId) => {
-    await repo.deleteGoal(getDb(), userId, z.string().uuid().parse(goalId));
     refreshAll();
     return { ok: true };
   });

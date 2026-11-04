@@ -13,7 +13,7 @@ import {
 
 import type { MonthFlow } from "@/lib/finance/analyze";
 import { monthLabel } from "@/lib/finance/analyze";
-import { useThemeColors } from "@/components/theme/useThemeColors";
+import { chartColors } from "@/components/charts/colors";
 import { formatNaira, formatNairaAxis } from "@/lib/money";
 
 const RECEIVED = "var(--brand)";
@@ -29,7 +29,7 @@ export function FlowChart({
   selected: string;
   onSelect: (month: string) => void;
 }) {
-  const c = useThemeColors();
+  const c = chartColors;
   const TICK = { fill: c["ink-faint"], fontSize: 13 };
   const spent = c.pebble;
   return (

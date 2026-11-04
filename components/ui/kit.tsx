@@ -1,6 +1,5 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, ChevronDown } from "lucide-react";
 
 import { bankColor, bankInitials } from "@/lib/finance/banks";
@@ -75,7 +74,7 @@ export function CardTitle({ title, subtitle, action }: { title: string; subtitle
   );
 }
 
-/** Pill tab switcher. The lime indicator slides to the active option. */
+/** Pill tab switcher. The active option is filled lime. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -89,35 +88,12 @@ export function Segmented<T extends string>({
   label: string;
   size?: "sm" | "md";
 }) {
-  const wrap = useRef<HTMLDivElement>(null);
-  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      const active = wrap.current?.querySelector<HTMLElement>('[aria-checked="true"]');
-      setIndicator(active ? { left: active.offsetLeft, width: active.offsetWidth } : null);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    if (wrap.current) ro.observe(wrap.current);
-    return () => ro.disconnect();
-  }, [value, options.length]);
-
   return (
     <div
-      ref={wrap}
       role="radiogroup"
       aria-label={label}
-      className="relative inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-cloud p-1 [scrollbar-width:none]"
+      className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-cloud p-1 [scrollbar-width:none]"
     >
-      <span
-        aria-hidden
-        className={cn(
-          "absolute top-1 bottom-1 rounded-full bg-lime transition-[transform,width,opacity] duration-400 ease-[cubic-bezier(0.3,1.2,0.5,1)]",
-          indicator ? "opacity-100" : "opacity-0"
-        )}
-        style={{ width: indicator?.width ?? 0, transform: `translateX(${(indicator?.left ?? 0) - 4}px)`, left: 4 }}
-      />
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -128,9 +104,9 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "relative z-10 shrink-0 rounded-full font-semibold whitespace-nowrap transition-colors",
+              "shrink-0 rounded-full font-semibold whitespace-nowrap transition-colors",
               size === "md" ? "h-10 px-4 text-[15px]" : "h-8 px-3.5 text-[14px]",
-              active ? "text-forest" : "text-ink-soft hover:text-ink"
+              active ? "bg-lime text-forest" : "text-ink-soft hover:text-ink"
             )}
           >
             {option.short ? (
@@ -293,7 +269,7 @@ export function Notice({
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "animate-rise rounded-2xl px-4 py-3 text-[15px]",
+        "rounded-2xl px-4 py-3 text-[15px]",
         tone === "info" && "bg-brand-wash text-ink",
         tone === "success" && "bg-gain-wash text-gain",
         tone === "error" && "bg-loss-wash text-loss",
@@ -321,19 +297,19 @@ export function PageHeading({
   return (
     <div className="flex flex-col gap-6 pt-10 pb-8 sm:flex-row sm:items-end sm:justify-between sm:pt-14 sm:pb-12">
       <div className="max-w-3xl">
-        <div className="animate-rise">
+        <div className="">
           <Eyebrow>{eyebrow}</Eyebrow>
         </div>
         <h1
-          className="mt-4 animate-rise text-[40px] leading-[0.95] font-black tracking-[-0.04em] text-ink [animation-delay:80ms] sm:text-[58px]"
+          className="mt-4 text-[40px] leading-[0.95] font-black tracking-[-0.04em] text-ink sm:text-[58px]"
         >
           {title}
         </h1>
         {description && (
-          <p className="mt-4 animate-rise text-[17px] leading-relaxed text-ink-soft [animation-delay:160ms]">{description}</p>
+          <p className="mt-4 text-[17px] leading-relaxed text-ink-soft ">{description}</p>
         )}
       </div>
-      {action && <div className="animate-rise [animation-delay:200ms]">{action}</div>}
+      {action && <div className="">{action}</div>}
     </div>
   );
 }
@@ -348,32 +324,10 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="animate-rise rounded-[28px] bg-cloud px-6 py-16 text-center">
-      <CoinsArt className="mx-auto h-24 w-auto" />
-      <p className="mt-6 text-[24px] font-black tracking-[-0.03em] text-ink">{title}</p>
+    <div className="rounded-[28px] bg-cloud px-6 py-16 text-center">
+      <p className="text-[24px] font-black tracking-[-0.03em] text-ink">{title}</p>
       <p className="mx-auto mt-2 max-w-md text-[16px] text-ink-soft">{body}</p>
       {action && <div className="mt-7 flex justify-center gap-3">{action}</div>}
     </div>
-  );
-}
-
-/** Flat coin-stack mark: Spendify's small take on the Wise coin motif. */
-export function CoinsArt({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 120 96" className={className} aria-hidden>
-      <g className="animate-float">
-        <ellipse cx="44" cy="70" rx="30" ry="9" fill="#163300" />
-        <rect x="14" y="52" width="60" height="18" fill="#163300" />
-        <ellipse cx="44" cy="52" rx="30" ry="9" fill="#9fe870" />
-        <ellipse cx="44" cy="52" rx="17" ry="4.5" fill="none" stroke="#163300" strokeWidth="2.5" opacity=".35" />
-      </g>
-      <g className="animate-float [animation-delay:-2.5s]">
-        <circle cx="86" cy="34" r="22" fill="#9fe870" />
-        <circle cx="86" cy="34" r="22" fill="none" stroke="#163300" strokeWidth="3" />
-        <text x="86" y="42" textAnchor="middle" fontSize="23" fontWeight="900" fill="#163300" fontFamily="Inter Variable, sans-serif">
-          ₦
-        </text>
-      </g>
-    </svg>
   );
 }

@@ -5,10 +5,10 @@ import { cache } from "react";
 
 import { getDb } from "@/lib/db/client";
 import { isLiveMode } from "@/lib/env";
-import { getCurrentUser, isDemoVisitor } from "@/lib/auth/session";
+import { getCurrentUser } from "@/lib/auth/session";
 
 import { demoWorkspace } from "./demo";
-import { getPrefs, listAccounts, listBudgets, listGoals, listLines } from "./repo";
+import { getPrefs, listAccounts, listLines } from "./repo";
 import type { Workspace } from "./types";
 
 export function todayInLagos() {
@@ -20,7 +20,6 @@ export async function requireUserId() {
   if (!isLiveMode()) throw new DemoModeError();
   const user = await getCurrentUser();
   if (user) return user.id;
-  if (await isDemoVisitor()) throw new DemoModeError();
   throw new Error("Not signed in");
 }
 
@@ -37,27 +36,20 @@ function initialsFor(name: string) {
 
 /** Loads everything the pages need, once per request. */
 export const getWorkspace = cache(async (): Promise<Workspace> => {
-  if (!isLiveMode()) return demoWorkspace({ canSignUp: false });
+  if (!isLiveMode()) return demoWorkspace();
 
   const user = await getCurrentUser();
-  if (!user) {
-    // Visitors who pressed "Try the demo" on the landing page explore the sample data.
-    if (await isDemoVisitor()) return demoWorkspace({ canSignUp: true });
-    redirect("/login");
-  }
+  if (!user) redirect("/login");
 
   const db = getDb();
-  const [accounts, lines, prefs, budgets, goals] = await Promise.all([
+  const [accounts, lines, prefs] = await Promise.all([
     listAccounts(db, user.id),
     listLines(db, user.id),
     getPrefs(db, user.id),
-    listBudgets(db, user.id),
-    listGoals(db, user.id),
   ]);
 
   return {
     mode: "live",
-    canSignUp: false,
     viewer: { email: user.email, initials: initialsFor(user.name || user.email) },
     asOf: todayInLagos(),
     accounts,
@@ -65,7 +57,5 @@ export const getWorkspace = cache(async (): Promise<Workspace> => {
     // Until the user sets their own, the name they signed up with is the best guess for
     // how their self-transfers appear in narrations.
     prefs: { ...prefs, ownNames: prefs.ownNames.length ? prefs.ownNames : user.name ? [user.name.toUpperCase()] : [] },
-    budgets,
-    goals,
   };
 });

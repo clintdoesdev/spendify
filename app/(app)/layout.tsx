@@ -1,4 +1,3 @@
-import { PageTransition } from "@/components/motion/PageTransition";
 import { AppHeader } from "@/components/shell/AppHeader";
 import { getWorkspace } from "@/lib/data/workspace";
 
@@ -9,10 +8,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const workspace = await getWorkspace();
   return (
     <div className="flex min-h-screen flex-col">
-      <AppHeader viewer={workspace.viewer} mode={workspace.mode} canSignUp={workspace.canSignUp} />
-      <main className="flex-1 pb-24">
-        <PageTransition>{children}</PageTransition>
-      </main>
+      <AppHeader viewer={workspace.viewer} mode={workspace.mode} />
+      <main className="flex-1 pb-24">{children}</main>
     </div>
   );
 }

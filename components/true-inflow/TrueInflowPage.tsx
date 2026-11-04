@@ -19,10 +19,8 @@ import {
   Segmented,
 } from "@/components/ui/kit";
 import type { Workspace } from "@/lib/data/types";
-import { CountUp } from "@/components/motion/CountUp";
 import { downloadCsv } from "@/lib/export";
-import { inflationByYear } from "@/lib/finance/inflation";
-import { summarize, yearRows } from "@/lib/inflow/aggregate";
+import { summarize } from "@/lib/inflow/aggregate";
 import { classifyCredits } from "@/lib/inflow/classify";
 import {
   INFLOW_SOURCES,
@@ -31,11 +29,11 @@ import {
   type InflowSource,
   type Span,
 } from "@/lib/inflow/types";
-import { formatNairaCompact } from "@/lib/money";
+import { formatNaira, formatNairaCompact } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 import { sourceLabel } from "./meta";
-import { BankList, PayerList, Reconciliation, ReviewList, SourceList, YearList } from "./sections";
+import { Reconciliation, ReviewList, SourceList } from "./sections";
 
 const InflowBars = dynamic(() => import("./InflowBars").then((m) => m.InflowBars), {
   ssr: false,
@@ -132,10 +130,6 @@ function TrueInflow({ workspace }: { workspace: Workspace }) {
       ),
     [credits, bankAccounts, selectedAccounts, span, earliestMonth, asOf]
   );
-  const years = useMemo(
-    () => yearRows(credits, earliestMonth, inflationByYear, asOf),
-    [credits, earliestMonth, asOf]
-  );
   const reviewCredits = useMemo(
     () =>
       credits.filter((c) => {
@@ -223,7 +217,7 @@ function TrueInflow({ workspace }: { workspace: Workspace }) {
             {span.kind === "year" ? `In ${summary.label}, you actually received` : "You actually received"}
           </p>
           <h1 className="mt-2 text-[clamp(2.75rem,10vw,6.5rem)] leading-[0.92] font-black tracking-[-0.045em] text-ink tabular-nums">
-            <CountUp value={summary.total} />
+            {formatNaira(summary.total)}
           </h1>
 
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -281,7 +275,7 @@ function TrueInflow({ workspace }: { workspace: Workspace }) {
 
         {/* Chart */}
         <Container>
-          <Card data-reveal>
+          <Card>
             <CardTitle
               title="Money received over time"
               subtitle={
@@ -359,19 +353,6 @@ function TrueInflow({ workspace }: { workspace: Workspace }) {
               setMode("bars");
             }}
           />
-        </Container>
-
-        {/* Breakdown */}
-        <Container className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <BankList summary={summary} />
-          <PayerList summary={summary} />
-          <div className="md:col-span-2 xl:col-span-1">
-            <YearList
-              rows={years}
-              activeYear={span.kind === "year" ? span.year : null}
-              onSelect={(year) => setSpan({ kind: "year", year })}
-            />
-          </div>
         </Container>
 
         {/* Review */}

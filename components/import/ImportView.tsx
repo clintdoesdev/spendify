@@ -111,6 +111,17 @@ export function ImportView({ workspace }: { workspace: Workspace }) {
         title="Bring in your statements"
         description="Import every bank you use. Re-importing the same statement, or one that overlaps, never creates duplicates."
       />
+      <p className="-mt-4 mb-6 text-[14px] text-ink-faint">
+        No statement handy? Download a sample:{" "}
+        <a href="/samples/gtbank-sample.csv" download className="font-semibold text-brand underline underline-offset-4">
+          GTBank
+        </a>{" "}
+        and{" "}
+        <a href="/samples/opay-sample.csv" download className="font-semibold text-brand underline underline-offset-4">
+          OPay
+        </a>
+        . Add both banks first, then import one file into each.
+      </p>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Step 1 + 2 */}

@@ -17,7 +17,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <Link href="/" aria-label="Spendify home" className="mb-10">
         <LogoMark />
       </Link>
-      <h1 className="animate-rise text-[clamp(2.4rem,7vw,4.5rem)] leading-[0.9] font-black tracking-[-0.05em] text-ink">
+      <h1 className="text-[clamp(2.4rem,7vw,4.5rem)] leading-[0.9] font-black tracking-[-0.05em] text-ink">
         SOMETHING SLIPPED.
       </h1>
       <p className="mt-5 max-w-md text-[17px] text-ink-soft">

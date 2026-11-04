@@ -85,24 +85,6 @@ describe.skipIf(!adminUrl)("repository (Postgres)", () => {
     });
   });
 
-  it("upserts budgets by category", async () => {
-    await repo.upsertBudget(db, alice, "Transport", 50000);
-    await repo.upsertBudget(db, alice, "Transport", 65000);
-    expect(await repo.listBudgets(db, alice)).toEqual([expect.objectContaining({ category: "Transport", monthlyLimit: 65000 })]);
-    await repo.deleteBudget(db, bob, (await repo.listBudgets(db, alice))[0].id);
-    expect(await repo.listBudgets(db, alice)).toHaveLength(1);
-  });
-
-  it("tracks goal contributions and never goes below zero", async () => {
-    await repo.createGoal(db, alice, { name: "Rent", target: 1_500_000, saved: 100_000, deadline: "2027-02-28" });
-    const [goal] = await repo.listGoals(db, alice);
-    await repo.addToGoal(db, alice, goal.id, 50_000);
-    await repo.addToGoal(db, bob, goal.id, 999_999);
-    expect((await repo.listGoals(db, alice))[0].saved).toBe(150_000);
-    await repo.addToGoal(db, alice, goal.id, -1_000_000);
-    expect((await repo.listGoals(db, alice))[0].saved).toBe(0);
-  });
-
   it("treats emails case-insensitively and refuses duplicates", async () => {
     expect((await findUserByEmail(db, "  alice@EXAMPLE.com "))?.id).toBe(alice);
     expect(await createUser(db, { email: "ALICE@example.com", name: "", passwordHash: "x" })).toBeNull();

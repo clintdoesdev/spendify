@@ -2,12 +2,10 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 import * as schema from "@/lib/db/schema";
-import { bankAccounts, budgets, goals, inflowPreferences, statementLines } from "@/lib/db/schema";
+import { bankAccounts, inflowPreferences, statementLines } from "@/lib/db/schema";
 import type { InflowPrefs } from "@/lib/finance/analyze";
-import type { SpendCategory } from "@/lib/finance/categorize";
 import { EXCLUSION_REASONS, type BankAccount, type ExclusionReason, type StatementLine } from "@/lib/inflow/types";
 
-import type { Budget, Goal } from "./types";
 
 // Data access for one user. Every query is scoped by userId: this filter is what keeps
 // users' data apart, so never add a query without it.
@@ -119,63 +117,4 @@ export async function savePrefs(db: Db, userId: string, patch: Partial<InflowPre
       set: { ...next, updatedAt: sql`now()` },
     });
   return next;
-}
-
-export async function listBudgets(db: Db, userId: string): Promise<Budget[]> {
-  const rows = await db.select().from(budgets).where(eq(budgets.userId, userId)).orderBy(asc(budgets.category));
-  return rows.map((r) => ({
-    id: r.id,
-    category: r.category as SpendCategory,
-    monthlyLimit: toNaira(r.monthlyLimitKobo),
-  }));
-}
-
-export async function upsertBudget(db: Db, userId: string, category: SpendCategory, monthlyLimit: number) {
-  await db
-    .insert(budgets)
-    .values({ userId, category, monthlyLimitKobo: toKobo(monthlyLimit) })
-    .onConflictDoUpdate({
-      target: [budgets.userId, budgets.category],
-      set: { monthlyLimitKobo: toKobo(monthlyLimit) },
-    });
-}
-
-export async function deleteBudget(db: Db, userId: string, budgetId: string) {
-  await db.delete(budgets).where(and(eq(budgets.userId, userId), eq(budgets.id, budgetId)));
-}
-
-export async function listGoals(db: Db, userId: string): Promise<Goal[]> {
-  const rows = await db.select().from(goals).where(eq(goals.userId, userId)).orderBy(asc(goals.createdAt));
-  return rows.map((r) => ({
-    id: r.id,
-    name: r.name,
-    target: toNaira(r.targetKobo),
-    saved: toNaira(r.savedKobo),
-    deadline: r.deadline,
-  }));
-}
-
-export async function createGoal(
-  db: Db,
-  userId: string,
-  input: { name: string; target: number; saved: number; deadline: string | null }
-) {
-  await db.insert(goals).values({
-    userId,
-    name: input.name,
-    targetKobo: toKobo(input.target),
-    savedKobo: toKobo(input.saved),
-    deadline: input.deadline,
-  });
-}
-
-export async function addToGoal(db: Db, userId: string, goalId: string, amount: number) {
-  await db
-    .update(goals)
-    .set({ savedKobo: sql`greatest(0, ${goals.savedKobo} + ${toKobo(amount)})` })
-    .where(and(eq(goals.userId, userId), eq(goals.id, goalId)));
-}
-
-export async function deleteGoal(db: Db, userId: string, goalId: string) {
-  await db.delete(goals).where(and(eq(goals.userId, userId), eq(goals.id, goalId)));
 }

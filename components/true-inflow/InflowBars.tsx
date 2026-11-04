@@ -18,7 +18,7 @@ import type { InflowBucket } from "@/lib/inflow/aggregate";
 import { INFLOW_SOURCES, type InflowSource } from "@/lib/inflow/types";
 import { formatNaira, formatNairaAxis, formatPercent } from "@/lib/money";
 
-import { useThemeColors } from "@/components/theme/useThemeColors";
+import { chartColors } from "@/components/charts/colors";
 
 import { sourceLabel } from "./meta";
 
@@ -42,7 +42,7 @@ export function InflowBars({
   focus: InflowSource | null;
   hasPrevious: boolean;
 }) {
-  const c = useThemeColors();
+  const c = chartColors;
   const SURFACE = c.cloud;
   const GRID = c.hairline;
   const TICK = { fill: c["ink-faint"], fontSize: 13 };

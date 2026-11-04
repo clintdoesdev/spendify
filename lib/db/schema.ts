@@ -94,28 +94,3 @@ export const inflowPreferences = pgTable("inflow_preferences", {
   overrides: jsonb("overrides").$type<Record<string, "include" | "exclude">>().notNull().default({}),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
-
-export const budgets = pgTable(
-  "budgets",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    userId: owner(),
-    category: text("category").notNull(),
-    monthlyLimitKobo: bigint("monthly_limit_kobo", { mode: "number" }).notNull(),
-  },
-  (t) => [uniqueIndex("budgets_user_category_idx").on(t.userId, t.category)]
-);
-
-export const goals = pgTable(
-  "goals",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    userId: owner(),
-    name: text("name").notNull(),
-    targetKobo: bigint("target_kobo", { mode: "number" }).notNull(),
-    savedKobo: bigint("saved_kobo", { mode: "number" }).notNull().default(0),
-    deadline: date("deadline", { mode: "string" }),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [index("goals_user_idx").on(t.userId)]
-);
