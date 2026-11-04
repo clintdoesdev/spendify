@@ -31,39 +31,39 @@
 }
 
 @theme {
-  --color-forest: #163300;
-  --color-forest-deep: #0f2400;
-  --color-forest-soft: #b8cbb0;
+  --color-forest: #0e3d1c;
+  --color-forest-deep: #082a12;
+  --color-forest-soft: #b7d0bc;
   --color-spruce: #054d28;
-  --color-lime: #9fe870;
-  --color-lime-deep: #8ad65b;
+  --color-lime: #bff04a;
+  --color-lime-deep: #a9dc36;
   --color-obsidian: #0e0f0c;
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
 }
 
 :root {
-  color-scheme: light;
-  --canvas: #ffffff;
-  --cloud: #f0f2ed;
-  --raised: #ffffff;
-  --sunken: #e5e9e1;
-  --hairline: #e1e5dd;
-  --pebble: #868685;
-  --ink: #0e0f0c;
-  --ink-soft: #454745;
-  --ink-faint: #6a6c6a;
-  --brand: #163300;
-  --brand-wash: #e2f6d5;
-  --context: #d3d9cd;
-  --gain: #1f7a2e;
-  --gain-wash: #e2f6d5;
-  --loss: #b3242b;
-  --loss-wash: #fbe7e6;
-  --warn: #7a5000;
-  --warn-wash: #fdf1d8;
-  --shadow-float: 0 10px 32px rgba(14, 15, 12, 0.1), 0 40px 40px rgba(14, 15, 12, 0.03);
-  --shadow-lift: 0 6px 20px rgba(14, 15, 12, 0.08);
+  color-scheme: dark;
+  --canvas: #07140a;
+  --cloud: #0d2412;
+  --raised: #133019;
+  --sunken: #0a1b0e;
+  --hairline: #1d3f26;
+  --pebble: #5d7f64;
+  --ink: #f2f7ee;
+  --ink-soft: #c5d3c3;
+  --ink-faint: #8fa592;
+  --brand: #bff04a;
+  --brand-wash: #17361d;
+  --context: #254a2d;
+  --gain: #8be28f;
+  --gain-wash: #17301b;
+  --loss: #ff8f8f;
+  --loss-wash: #351818;
+  --warn: #f2c14e;
+  --warn-wash: #33290f;
+  --shadow-float: 0 10px 32px rgba(0, 0, 0, 0.5), 0 40px 40px rgba(0, 0, 0, 0.25);
+  --shadow-lift: 0 6px 20px rgba(0, 0, 0, 0.4);
 }
 
 @layer base {
@@ -88,8 +88,8 @@
   }
 
   ::selection {
-    background: #9fe870;
-    color: #163300;
+    background: #bff04a;
+    color: #0e3d1c;
   }
 
   input,

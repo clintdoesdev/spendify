@@ -37,16 +37,24 @@ export function FlowChart({
       <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={280}>
         <BarChart
           data={data}
-          barGap={3}
-          barCategoryGap="24%"
-          maxBarSize={40}
+          barGap={2}
+          barCategoryGap="6%"
+          maxBarSize={34}
           margin={{ top: 8, right: 4 }}
           onClick={(state) => {
             const index = Number(state?.activeTooltipIndex);
             if (Number.isInteger(index) && data[index]) onSelect(data[index].month);
           }}
         >
-          <CartesianGrid stroke={c.hairline} vertical={false} />
+          <defs>
+            {(["received", "spent"] as const).map((key) => (
+              <pattern key={key} id={`stripe-${key}`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="7" height="7" fill={key === "received" ? c.brand : spent} fillOpacity={0.22} />
+                <rect width="3" height="7" fill={key === "received" ? c.brand : spent} fillOpacity={0.55} />
+              </pattern>
+            ))}
+          </defs>
+          <CartesianGrid stroke={c.hairline} strokeDasharray="4 6" vertical={false} />
           <XAxis dataKey="label" tick={TICK} axisLine={false} tickLine={false} tickMargin={10} interval="preserveStartEnd" minTickGap={12} />
           <YAxis tickFormatter={(v) => formatNairaAxis(Number(v))} tick={TICK} axisLine={false} tickLine={false} width={58} />
           <Tooltip cursor={{ fill: c.ink, fillOpacity: 0.05 }} content={(props) => <FlowTooltip {...props} />} />
@@ -55,20 +63,19 @@ export function FlowChart({
               key={key}
               dataKey={key}
               fill={key === "received" ? c.brand : spent}
-              radius={[5, 5, 0, 0]}
+              radius={[20, 20, 0, 0]}
               animationDuration={700}
               cursor="pointer"
-              // Fade months other than the selected one.
+              // Selected month is solid, the rest are striped.
               shape={(props: { x?: number; y?: number; width?: number; height?: number; payload?: MonthFlow }) => {
                 const { x = 0, y = 0, width = 0, height = 0, payload } = props;
                 if (height <= 0) return <g />;
-                const r = Math.min(5, width / 2, height);
-                const dim = payload?.month !== selected;
+                const r = Math.min(width / 2, height);
+                const on = payload?.month === selected;
                 return (
                   <path
-                    d={`M${x},${y + height} V${y + r} Q${x},${y} ${x + r},${y} H${x + width - r} Q${x + width},${y} ${x + width},${y + r} V${y + height} Z`}
-                    fill={key === "received" ? c.brand : spent}
-                    opacity={dim ? 0.35 : 1}
+                    d={`M${x},${y + height} V${y + r} A${r},${r} 0 0 1 ${x + r},${y} H${x + width - r} A${r},${r} 0 0 1 ${x + width},${y + r} V${y + height} Z`}
+                    fill={on ? (key === "received" ? c.brand : spent) : `url(#stripe-${key})`}
                   />
                 );
               }}

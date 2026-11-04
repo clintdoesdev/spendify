@@ -51,7 +51,7 @@ export function Card({
   return (
     <Tag
       className={cn(
-        "rounded-[24px] bg-cloud p-6 sm:rounded-[28px] sm:p-8",
+        "rounded-[24px] bg-cloud p-6 ring-1 ring-white/[0.05] sm:rounded-[28px] sm:p-8",
         interactive && "transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lift",
         className
       )}
@@ -301,7 +301,7 @@ export function PageHeading({
           <Eyebrow>{eyebrow}</Eyebrow>
         </div>
         <h1
-          className="mt-4 text-[40px] leading-[0.95] font-black tracking-[-0.04em] text-ink sm:text-[58px]"
+          className="mt-4 text-[38px] leading-[1] font-semibold tracking-[-0.035em] text-ink sm:text-[52px]"
         >
           {title}
         </h1>

@@ -20,27 +20,30 @@ export function AppHeader({ viewer, mode }: { viewer: Viewer; mode: "demo" | "li
   const isActive = (href: string) => pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-hairline bg-canvas">
+    <header className="sticky top-0 z-30 bg-canvas/85 backdrop-blur-xl">
       {mode === "demo" && (
         <p className="bg-brand-wash px-4 py-2 text-center text-[13px] text-ink-soft">
           Demo mode: sample data, nothing is saved. Set DATABASE_URL to use your own.
         </p>
       )}
-      <Container className="flex h-[68px] items-center justify-between gap-4">
-        <Link href="/overview" className="flex items-center gap-2.5" aria-label="Spendify overview">
+      <Container className="flex flex-wrap items-center justify-between gap-3 py-3 sm:h-[76px] sm:flex-nowrap sm:py-0">
+        <Link href="/overview" className="flex shrink-0 items-center gap-2.5" aria-label="Spendify overview">
           <LogoMark />
-          <span className="hidden text-[20px] font-black tracking-[-0.04em] text-ink sm:inline">spendify</span>
+          <span className="hidden text-[20px] font-black tracking-[-0.04em] text-ink md:inline">spendify</span>
         </Link>
 
-        <nav aria-label="Main" className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none]">
+        <nav
+          aria-label="Main"
+          className="order-3 flex w-full min-w-0 items-center gap-1 overflow-x-auto rounded-full bg-cloud p-1.5 ring-1 ring-white/[0.06] [scrollbar-width:none] sm:order-none sm:w-auto"
+        >
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
-                "shrink-0 rounded-full px-3.5 py-2 text-[15px] font-semibold whitespace-nowrap transition-colors",
-                isActive(item.href) ? "bg-ink text-canvas" : "text-ink-soft hover:bg-cloud hover:text-ink"
+                "flex-1 shrink-0 rounded-full px-3 py-2 text-center text-[14px] font-semibold whitespace-nowrap transition-colors sm:flex-none sm:px-4 sm:text-[15px]",
+                isActive(item.href) ? "bg-lime text-forest" : "text-ink-soft hover:bg-raised hover:text-ink"
               )}
             >
               {item.label}
@@ -53,9 +56,12 @@ export function AppHeader({ viewer, mode }: { viewer: Viewer; mode: "demo" | "li
             <button
               type="submit"
               title={viewer.email}
-              className="h-10 rounded-full bg-cloud px-4 text-[15px] font-semibold text-ink transition-colors hover:bg-hairline"
+              className="flex h-11 items-center gap-2 rounded-full bg-cloud pr-4 pl-1.5 text-[15px] font-semibold text-ink ring-1 ring-white/[0.06] transition-colors hover:bg-raised"
             >
-              Sign out
+              <span className="flex size-8 items-center justify-center rounded-full bg-lime text-[13px] font-bold text-forest">
+                {viewer.initials}
+              </span>
+              <span className="hidden sm:inline">Sign out</span>
             </button>
           </form>
         ) : (

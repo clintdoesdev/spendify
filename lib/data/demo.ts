@@ -6,7 +6,7 @@ import type { Workspace } from "./types";
 export function demoWorkspace(): Workspace {
   return {
     mode: "demo",
-    viewer: { email: "demo@spendify.app", initials: "DM" },
+    viewer: { email: "demo@spendify.app", name: "Demo", initials: "DM" },
     asOf: AS_OF,
     accounts: bankAccounts,
     lines: statementLines,

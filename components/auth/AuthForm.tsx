@@ -14,7 +14,7 @@ export function AuthForm({ next, initialMode = "signin" }: { next: string; initi
 
   return (
     <div>
-      <h1 className="text-[44px] leading-[0.92] font-black tracking-[-0.045em] text-ink sm:text-[52px]">
+      <h1 className="text-[34px] leading-[1] font-semibold tracking-[-0.035em] text-ink sm:text-[40px]">
         {mode === "signup" ? "Let's get you set up." : "Welcome back."}
       </h1>
       <p className="mt-4 mb-8 text-[16px] text-ink-soft">

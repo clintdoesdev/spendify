@@ -96,7 +96,7 @@ export function InflowBars({
                 shape={(props: ShapeProps) => {
                   const row = props.payload;
                   const isTop = key === "rest" ? (row?.rest ?? 0) > 0 : (row?.rest ?? 0) === 0;
-                  return <Rectangle {...props} radius={isTop ? [6, 6, 0, 0] : 0} />;
+                  return <Rectangle {...props} radius={isTop ? [14, 14, 0, 0] : 0} />;
                 }}
               />
             ))}

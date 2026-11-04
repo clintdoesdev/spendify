@@ -314,7 +314,7 @@ function TrueInflow({ workspace }: { workspace: Workspace }) {
               {mode === "bars" && focus && (
                 <>
                   <Key color="bg-brand">{sourceLabel[focus]}</Key>
-                  <Key color="bg-[#d4d4d8]">Everything else</Key>
+                  <Key color="bg-context">Everything else</Key>
                 </>
               )}
               {mode === "running" && (
@@ -323,7 +323,7 @@ function TrueInflow({ workspace }: { workspace: Workspace }) {
                     {summary.label}
                   </Key>
                   {summary.previousTotal !== null && (
-                    <Key color="bg-[#a3a3a3]" line>
+                    <Key color="bg-pebble" line>
                       Period before
                     </Key>
                   )}
@@ -407,8 +407,7 @@ function TrueInflow({ workspace }: { workspace: Workspace }) {
             </div>
             <p className="mt-12 border-t border-white/15 pt-6 text-[14px] text-forest-soft">
               Calculated from {statementLines.length.toLocaleString("en-NG")} statement lines across{" "}
-              {bankAccounts.length} account{bankAccounts.length === 1 ? "" : "s"}. Inflation figures are
-              illustrative.
+              {bankAccounts.length} account{bankAccounts.length === 1 ? "" : "s"}.
             </p>
           </section>
         </Container>

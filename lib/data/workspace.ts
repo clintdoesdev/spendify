@@ -29,6 +29,11 @@ export class DemoModeError extends Error {
   }
 }
 
+function firstName(name: string) {
+  const first = name.replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean)[0] ?? "";
+  return first ? first[0].toUpperCase() + first.slice(1) : "there";
+}
+
 function initialsFor(name: string) {
   const parts = name.replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean);
   return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? parts[0]?.[1] ?? "")).toUpperCase() || "ME";
@@ -50,7 +55,7 @@ export const getWorkspace = cache(async (): Promise<Workspace> => {
 
   return {
     mode: "live",
-    viewer: { email: user.email, initials: initialsFor(user.name || user.email) },
+    viewer: { email: user.email, name: firstName(user.name || user.email), initials: initialsFor(user.name || user.email) },
     asOf: todayInLagos(),
     accounts,
     lines,

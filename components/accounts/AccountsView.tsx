@@ -259,7 +259,7 @@ function DeleteAccount({ email }: { email: string }) {
     <Card as="div">
       <p className="text-[18px] font-bold tracking-[-0.01em]">Delete your Spendify account</p>
       <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-        Permanently removes your login, banks, transactions, budgets and goals. This can&apos;t be undone.
+        Permanently removes your login, banks and transactions. This can&apos;t be undone.
       </p>
       {!open ? (
         <PillButton variant="quiet" className="mt-4 text-loss" onClick={() => setOpen(true)}>
