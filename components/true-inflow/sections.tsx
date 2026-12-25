@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, Check, ChevronDown, Link2 } from "lucide-react";
+import { Check, ChevronDown, Link2 } from "lucide-react";
 
 import { BankAvatar, Card, CardTitle, Eyebrow, PillButton, Switch } from "@/components/ui/kit";
 import type { InflowSummary } from "@/lib/inflow/aggregate";
@@ -268,16 +267,10 @@ export function ReviewList({
                           <span className="font-semibold">{unlinkedBanks(items).join(", ")}</span> in your name.
                         </>
                       ) : (
-                        "These came from a bank you haven't added, in your name."
+                        "These came from a bank you haven't dropped a statement for, in your name."
                       )}{" "}
-                      Add it and import its statement so we can match both sides.
+                      Drop that bank&apos;s statement too so both sides can be matched.
                     </p>
-                    <Link
-                      href="/accounts"
-                      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-brand px-5 text-[15px] font-medium text-brand hover:bg-brand-wash"
-                    >
-                      Add bank <ArrowRight className="size-4" />
-                    </Link>
                   </div>
                 )}
                 <ul className="divide-y divide-hairline rounded-2xl bg-raised">

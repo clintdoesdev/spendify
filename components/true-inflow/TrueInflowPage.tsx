@@ -2,10 +2,9 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 
-import { savePrefsAction } from "@/app/actions";
 import {
   BankAvatar,
   Card,
@@ -14,11 +13,10 @@ import {
   DeltaChip,
   EmptyState,
   Eyebrow,
-  Notice,
   PillButton,
   Segmented,
 } from "@/components/ui/kit";
-import type { Workspace } from "@/lib/data/types";
+import type { Workspace } from "@/lib/statements/workspace";
 import { downloadCsv } from "@/lib/export";
 import { summarize } from "@/lib/inflow/aggregate";
 import { classifyCredits } from "@/lib/inflow/classify";
@@ -62,10 +60,10 @@ export function TrueInflowPage({ workspace }: { workspace: Workspace }) {
       <Container className="pt-14">
         <EmptyState
           title="No statements yet"
-          body="Import a statement or paste your bank alerts, and True Inflow will show what you actually received across every bank."
+          body="Drop a statement, and True Inflow will show what you actually received across every bank."
           action={
-            <Link href="/import" className="inline-flex h-11 items-center rounded-full bg-lime px-6 text-[15px] font-medium text-forest">
-              Import a statement
+            <Link href="/" className="inline-flex h-11 items-center rounded-full bg-lime px-6 text-[15px] font-medium text-forest">
+              Drop a statement
             </Link>
           }
         />
@@ -76,21 +74,21 @@ export function TrueInflowPage({ workspace }: { workspace: Workspace }) {
 }
 
 function TrueInflow({ workspace }: { workspace: Workspace }) {
-  const { accounts: bankAccounts, lines: statementLines, asOf, mode: workspaceMode } = workspace;
+  const { accounts: bankAccounts, lines: statementLines, asOf } = workspace;
   const earliestMonth = statementLines[0]?.date.slice(0, 7) ?? asOf.slice(0, 7);
   const [span, setSpan] = useState<Span>({ kind: "trailing", years: 1 });
   const [selectedAccounts, setSelectedAccounts] = useState<Set<string>>(
     () => new Set(bankAccounts.map((a) => a.id))
   );
-  const [countedReasons, setCountedReasons] = useState<ExclusionReason[]>(workspace.prefs.countedReasons);
-  const [overrides, setOverrides] = useState(workspace.prefs.overrides);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const ownNames = workspace.prefs.ownNames;
+  // Review decisions live only on this page; nothing is saved anywhere.
+  const [countedReasons, setCountedReasons] = useState<ExclusionReason[]>([]);
+  const [overrides, setOverrides] = useState<Record<string, "include" | "exclude">>({});
+  const ownNames = useMemo<string[]>(() => [], []);
   const [mode, setMode] = useState<"bars" | "running">("bars");
   const [focus, setFocus] = useState<InflowSource | null>(null);
   const [openReason, setOpenReason] = useState<ExclusionReason | null>("self_transfer");
 
-  // Classification always sees every linked account, so a transfer from a bank that's
+  // Classification always sees every dropped statement, so a transfer from a bank that's
   // filtered out of the view is still recognised as the user's own money.
   const allCredits = useMemo(
     () =>
@@ -103,18 +101,6 @@ function TrueInflow({ workspace }: { workspace: Workspace }) {
     [statementLines, bankAccounts, ownNames, countedReasons, overrides]
   );
 
-  // Persist review decisions (live mode), debounced so quick flips send one request.
-  const lastSaved = useRef(JSON.stringify([workspace.prefs.countedReasons, workspace.prefs.overrides]));
-  useEffect(() => {
-    const snapshot = JSON.stringify([countedReasons, overrides]);
-    if (workspaceMode !== "live" || snapshot === lastSaved.current) return;
-    const timer = window.setTimeout(async () => {
-      const result = await savePrefsAction({ countedReasons, overrides });
-      if (result.ok) lastSaved.current = snapshot;
-      setSaveError(result.ok ? null : result.error);
-    }, 600);
-    return () => window.clearTimeout(timer);
-  }, [countedReasons, overrides, workspaceMode]);
   const credits = useMemo(
     () => allCredits.filter((c) => selectedAccounts.has(c.line.accountId)),
     [allCredits, selectedAccounts]
@@ -368,7 +354,6 @@ function TrueInflow({ workspace }: { workspace: Workspace }) {
                 aside for {range}. Every decision can be reversed: switch a whole group on, or count one
                 payment at a time.
               </p>
-              {saveError && <Notice tone="error" className="mt-5">{saveError}</Notice>}
               {overrideCount > 0 && (
                 <p className="mt-5 inline-flex h-8 items-center rounded-full bg-brand-wash px-3 text-[14px] text-brand">
                   {overrideCount} payment{overrideCount === 1 ? "" : "s"} changed by you

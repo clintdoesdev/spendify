@@ -11,11 +11,11 @@ export const sourceLabel: Record<InflowSource, string> = {
 export const reasonMeta: Record<ExclusionReason, { label: string; hint: string }> = {
   self_transfer: {
     label: "Transfers between your accounts",
-    hint: "Matched to the same amount leaving another bank you linked, within 2 days.",
+    hint: "Matched to the same amount leaving another of your statements within 2 days.",
   },
   unlinked_own_account: {
-    label: "From your own unlinked banks",
-    hint: "Sent in your name from a bank you haven't added to Spendify yet.",
+    label: "From your other banks",
+    hint: "Sent in your name from a bank whose statement you haven't dropped.",
   },
   savings_return: {
     label: "Savings & ajo payouts",

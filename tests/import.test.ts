@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { parseAlerts } from "@/lib/import/alerts";
 import { parseStatementCsv } from "@/lib/import/csv";
 import { counterpartyFrom, parseAmount, parseDate } from "@/lib/import/fields";
 import { fingerprintLines } from "@/lib/import/fingerprint";
@@ -89,27 +88,6 @@ describe("parseStatementCsv", () => {
   });
 });
 
-describe("parseAlerts", () => {
-  it("reads several alert styles", () => {
-    const text = [
-      "Acct: 012****821\nAmt: NGN850,000.00 CR\nDesc: SALARY SEP 2026 BRIGHTWAVE\nDate: 25-Sep-2026 10:14\nAvail Bal: NGN970,000.00",
-      "Debit Alert! Amt: NGN 3,500.00 Desc: BOLT RIDE LAGOS Date: 2026-09-26",
-      "You have received ₦20,000.00 from AMAKA EZE on 27/09/2026.",
-      "Your OTP is 123456",
-    ].join("\n\n");
-    const { lines, unparsed } = parseAlerts(text, "2026-09-30");
-    expect(lines).toEqual([
-      expect.objectContaining({ date: "2026-09-25", amount: 850000, type: "credit", narration: "SALARY SEP 2026 BRIGHTWAVE" }),
-      expect.objectContaining({ date: "2026-09-26", amount: 3500, type: "debit", narration: "BOLT RIDE LAGOS" }),
-      expect.objectContaining({ date: "2026-09-27", amount: 20000, type: "credit", counterparty: "Amaka Eze", narration: "from AMAKA EZE" }),
-    ]);
-    expect(unparsed).toEqual(["Your OTP is 123456"]);
-  });
-
-  it("falls back to the given date", () => {
-    expect(parseAlerts("Credit: NGN 5,000.00 from TUNDE", "2026-09-30").lines[0].date).toBe("2026-09-30");
-  });
-});
 
 describe("fingerprintLines", () => {
   const line = { date: "2026-09-01", amount: 500, type: "debit" as const, narration: "TRF TO TUNDE", counterparty: "" };

@@ -1,12 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowDownLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 
-import { Card, CardTitle, Container, Eyebrow, SelectField } from "@/components/ui/kit";
-import type { Workspace } from "@/lib/data/types";
+import { Card, CardTitle, Container, SelectField } from "@/components/ui/kit";
+import type { Workspace } from "@/lib/statements/workspace";
 import { analyze, lastMonths, monthLabel, monthlyFlows, spendingByCategory } from "@/lib/finance/analyze";
 import { formatNaira } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -16,14 +15,12 @@ const FlowChart = dynamic(() => import("@/components/charts/FlowChart").then((m)
   loading: () => <div className="h-[280px] rounded-2xl bg-sunken sm:h-[320px]" />,
 });
 
-export function OverviewView({ workspace }: { workspace: Workspace }) {
-  if (workspace.accounts.length === 0 || workspace.lines.length === 0) return <Onboarding workspace={workspace} />;
-  return <Overview workspace={workspace} />;
-}
+const NO_PREFS = { ownNames: [], countedReasons: [], overrides: {} };
 
-function Overview({ workspace }: { workspace: Workspace }) {
-  const { accounts, lines, prefs, asOf, viewer } = workspace;
-  const analysis = useMemo(() => analyze(lines, accounts, prefs), [lines, accounts, prefs]);
+/** Money in and out per month, with transfers between the dropped statements left out of both. */
+export function OverviewView({ workspace }: { workspace: Workspace }) {
+  const { accounts, lines, asOf } = workspace;
+  const analysis = useMemo(() => analyze(lines, accounts, NO_PREFS), [lines, accounts]);
   const months = useMemo(() => lastMonths(asOf, 12), [asOf]);
   const flows = useMemo(() => monthlyFlows(analysis, months), [analysis, months]);
   // Open on the latest month that has any activity, so a new month with no data yet isn't a blank page.
@@ -37,9 +34,12 @@ function Overview({ workspace }: { workspace: Workspace }) {
   return (
     <Container className="space-y-4 pt-6 sm:pt-10">
       <div className="mb-4 flex flex-col gap-4 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-[34px] leading-[1.05] font-semibold tracking-[-0.035em] sm:text-[48px]">
-          Welcome back, <span className="text-ink-faint">{viewer.name}</span>
-        </h1>
+        <div>
+          <h1 className="text-[34px] leading-[1.05] font-semibold tracking-[-0.035em] sm:text-[48px]">
+            Money out <span className="text-ink-faint">{monthLabel(month, true)}</span>
+          </h1>
+          <p className="mt-2 text-[15px] text-ink-faint">Transfers between your own statements are left out of both received and spent.</p>
+        </div>
         <SelectField label="Month" hideLabel className="w-full sm:w-56" value={month} onChange={(e) => setMonth(e.target.value)}>
           {[...months].reverse().map((m) => (
             <option key={m} value={m}>
@@ -98,21 +98,6 @@ function Overview({ workspace }: { workspace: Workspace }) {
             </div>
             <p className="mt-2 text-[13px] text-ink-faint">{Math.round(keptRate * 100)}% of what you received</p>
           </Card>
-          <section className="flex flex-1 flex-col justify-between rounded-[28px] bg-forest p-6 ring-1 ring-white/[0.06] sm:p-7">
-            <div>
-              <p className="text-[13px] font-semibold tracking-[0.06em] text-lime uppercase">True Inflow</p>
-              <p className="mt-3 text-[22px] leading-tight font-semibold tracking-[-0.02em]">
-                How much did you really receive?
-              </p>
-              <p className="mt-2 text-[14px] text-forest-soft">Pick 1 to 5 years. Your own transfers are left out.</p>
-            </div>
-            <Link
-              href="/inflow"
-              className="mt-6 inline-flex h-11 w-fit items-center gap-2 rounded-full bg-lime px-5 text-[15px] font-semibold text-forest hover:bg-lime-deep"
-            >
-              Open <ArrowRight className="size-4" />
-            </Link>
-          </section>
         </div>
       </div>
 
@@ -148,66 +133,5 @@ function Stat({ label, value, icon }: { label: string; value: string; icon: Reac
       </p>
       <p className="mt-4 text-[30px] leading-none font-bold tracking-[-0.035em] text-ink tabular-nums">{value}</p>
     </Card>
-  );
-}
-
-function Onboarding({ workspace }: { workspace: Workspace }) {
-  const hasAccounts = workspace.accounts.length > 0;
-  const steps = [
-    {
-      done: hasAccounts,
-      title: "Add your banks",
-      body: "Every account you use: salary bank, wallets, business account. Transfers between them are ignored automatically.",
-      href: "/accounts",
-      cta: "Add a bank",
-    },
-    {
-      done: workspace.lines.length > 0,
-      title: "Import statements",
-      body: "Upload a CSV statement or paste your debit and credit alerts. Re-importing never creates duplicates.",
-      href: "/import",
-      cta: "Import",
-    },
-    {
-      done: false,
-      title: "See your True Inflow",
-      body: "What you actually received, where it went, and what you kept, across every bank.",
-      href: "/inflow",
-      cta: "Open True Inflow",
-    },
-  ];
-  const next = steps.findIndex((s) => !s.done);
-
-  return (
-    <Container className="pt-10 sm:pt-14">
-      <Eyebrow>Welcome</Eyebrow>
-      <h1 className="mt-3 max-w-2xl text-[36px] leading-[1.05] font-bold tracking-[-0.025em] sm:text-[48px]">
-        Let&apos;s see where your money really goes.
-      </h1>
-      <ol className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
-        {steps.map((step, i) => (
-          <li key={step.title} className={cn("rounded-[28px] p-6 sm:p-8", i === next ? "bg-forest text-white" : "bg-cloud")}>
-            <span
-              className={cn(
-                "flex size-9 items-center justify-center rounded-full text-[15px] font-semibold",
-                step.done ? "bg-gain text-white" : i === next ? "bg-lime text-forest" : "bg-raised text-ink"
-              )}
-            >
-              {step.done ? "✓" : i + 1}
-            </span>
-            <p className="mt-5 text-[20px] font-bold tracking-[-0.01em]">{step.title}</p>
-            <p className={cn("mt-2 text-[15px] leading-relaxed", i === next ? "text-forest-soft" : "text-ink-soft")}>{step.body}</p>
-            {i === next && (
-              <Link
-                href={step.href}
-                className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-lime px-5 text-[15px] font-medium text-forest hover:bg-lime-deep"
-              >
-                {step.cta} <ArrowRight className="size-4" />
-              </Link>
-            )}
-          </li>
-        ))}
-      </ol>
-    </Container>
   );
 }

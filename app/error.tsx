@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { RotateCcw } from "lucide-react";
 
-import { LogoMark } from "@/components/shell/AppHeader";
+import { LogoMark } from "@/components/ui/LogoMark";
 
 /** Shown when a page fails to render, e.g. the database is briefly unreachable. */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
