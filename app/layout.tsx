@@ -1,6 +1,9 @@
 import "@fontsource-variable/inter";
 import type { Metadata } from "next";
 
+import { SeasonEffects } from "@/components/season/SeasonEffects";
+import { seasonScript } from "@/components/season/window";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,8 +13,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-NG">
-      <body>{children}</body>
+    <html lang="en-NG" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: seasonScript }} />
+      </head>
+      <body>
+        {children}
+        <SeasonEffects />
+      </body>
     </html>
   );
 }

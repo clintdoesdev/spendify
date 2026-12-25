@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./christmas.css";
 
 /*
  * Spendify design system: Forest Ink + Lime Voltage (docs/DESIGN.md).
@@ -24,6 +25,7 @@
   --color-gain-wash: var(--gain-wash);
   --color-loss: var(--loss);
   --color-loss-wash: var(--loss-wash);
+  --color-spent: var(--spent);
   --color-warn: var(--warn);
   --color-warn-wash: var(--warn-wash);
   --shadow-float: var(--shadow-float);
@@ -50,6 +52,8 @@
   --sunken: #0a1b0e;
   --hairline: #1d3f26;
   --pebble: #5d7f64;
+  --spent: #5d7f64;
+  --hero: radial-gradient(ellipse 90% 70% at 50% 0%, #17602f 0%, #0b2e17 50%, #07140a 100%);
   --ink: #f2f7ee;
   --ink-soft: #c5d3c3;
   --ink-faint: #8fa592;

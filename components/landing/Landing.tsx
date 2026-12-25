@@ -1,29 +1,33 @@
 import Link from "next/link";
-import { ArrowRight, FileDown, Landmark, Repeat, ShieldCheck, Upload } from "lucide-react";
+import { ArrowRight, Bell, CandyCane, FileDown, Gift, Landmark, Repeat, ShieldCheck, Snowflake, Star, TreePine, Upload } from "lucide-react";
 
+import { SeasonIcon, Sleigh, SnowyGround, StringLights } from "@/components/season/Decor";
 import { DropZone } from "@/components/statements/DropZone";
 import { Container } from "@/components/ui/kit";
 import { LogoMark } from "@/components/ui/LogoMark";
 
 const STEPS = [
-  { icon: Upload, title: "Drop your statements", body: "Export a CSV statement from each bank or wallet you use and drop them all in. No sign-up." },
-  { icon: Landmark, title: "We spot each bank", body: "The bank and account number are read from the statement header or the file name. You can correct them." },
-  { icon: Repeat, title: "Your own transfers drop out", body: "Money that left one of your statements and landed in another is matched and not counted as income." },
+  { icon: Upload, festive: Gift, title: "Drop your statements", body: "Export a CSV statement from each bank or wallet you use and drop them all in. No sign-up." },
+  { icon: Landmark, festive: Star, title: "We spot each bank", body: "The bank and account number are read from the statement header or the file name. You can correct them." },
+  { icon: Repeat, festive: Snowflake, title: "Your own transfers drop out", body: "Money that left one of your statements and landed in another is matched and not counted as income." },
 ];
 
 const WHY = [
-  { icon: Repeat, title: "Matches your transfers", body: "Same amount, leaving another of your banks within 2 days." },
-  { icon: Landmark, title: "Counted once", body: "A transaction in two overlapping statements is kept once: the first copy." },
-  { icon: ShieldCheck, title: "Stays on your device", body: "Statements are read in your browser and never uploaded." },
-  { icon: FileDown, title: "Proof of income", body: "Download what was counted for a landlord or lender." },
+  { icon: Repeat, festive: CandyCane, title: "Matches your transfers", body: "Same amount, leaving another of your banks within 2 days." },
+  { icon: Landmark, festive: Bell, title: "Counted once", body: "A transaction in two overlapping statements is kept once: the first copy." },
+  { icon: ShieldCheck, festive: TreePine, title: "Stays on your device", body: "Statements are read in your browser and never uploaded." },
+  { icon: FileDown, festive: Gift, title: "Proof of income", body: "Download what was counted for a landlord or lender." },
 ];
 
 export function Landing() {
   return (
     <div id="top" className="min-h-screen">
       {/* Hero */}
-      <div className="bg-[radial-gradient(ellipse_90%_70%_at_50%_0%,#17602f_0%,#0b2e17_50%,#07140a_100%)]">
-        <Container>
+      <div className="relative overflow-hidden bg-(image:--hero)">
+        <StringLights />
+        <Sleigh />
+        <SnowyGround />
+        <Container className="relative">
           <header className="flex h-[84px] items-center justify-between">
             <Link href="/" className="flex items-center gap-2.5" aria-label="Spendify home">
               <LogoMark />
@@ -40,7 +44,10 @@ export function Landing() {
 
           <div className="mx-auto max-w-3xl pt-12 text-center sm:pt-16">
             <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-medium text-ink-soft ring-1 ring-white/10">
-              <span className="rounded-full bg-lime px-2 py-0.5 text-[11px] font-bold text-forest">FREE</span>
+              <span className="rounded-full bg-lime px-2 py-0.5 text-[11px] font-bold text-forest">
+                <span className="xmas-hide">FREE</span>
+                <span className="xmas-only">MERRY CHRISTMAS</span>
+              </span>
               No sign-up · nothing uploaded
             </p>
             <h1 className="mt-7 text-[clamp(2.6rem,7vw,5rem)] leading-[1.02] font-semibold tracking-[-0.04em]">
@@ -53,7 +60,7 @@ export function Landing() {
           </div>
 
           <div className="relative mx-auto mt-10 max-w-3xl pb-28 sm:mt-12 sm:pb-36">
-            <div className="rounded-[32px] bg-white/[0.06] p-3 ring-1 ring-white/10 backdrop-blur">
+            <div className="candy-frame rounded-[32px] bg-white/[0.06] p-3 ring-1 ring-white/10 backdrop-blur">
               <DropZone goTo="/results" />
             </div>
           </div>
@@ -61,7 +68,7 @@ export function Landing() {
       </div>
 
       {/* Two audiences */}
-      <section className="-mt-24 rounded-t-[40px] bg-cloud pt-24 pb-16 sm:-mt-32 sm:rounded-t-[56px] sm:pt-32 sm:pb-24">
+      <section className="relative -mt-24 rounded-t-[40px] bg-cloud pt-24 pb-16 sm:-mt-32 sm:rounded-t-[56px] sm:pt-32 sm:pb-24">
         <Container>
           <h2 className="mx-auto max-w-2xl text-center text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.035em]">
             Count what is yours, leave out what is not.
@@ -97,10 +104,10 @@ export function Landing() {
             One honest number for your income.
           </h2>
           <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {WHY.map(({ icon: Icon, title, body }) => (
+            {WHY.map(({ icon, festive, title, body }) => (
               <div key={title}>
                 <span className="flex size-12 items-center justify-center rounded-full bg-lime text-forest">
-                  <Icon className="size-5" />
+                  <SeasonIcon usual={icon} festive={festive} className="xmas-swing size-5" />
                 </span>
                 <h3 className="mt-5 text-[18px] font-semibold">{title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{body}</p>
@@ -117,10 +124,10 @@ export function Landing() {
             Three steps, no account.
           </h2>
           <ol className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {STEPS.map(({ icon: Icon, title, body }, i) => (
+            {STEPS.map(({ icon, festive, title, body }, i) => (
               <li key={title} className="rounded-[28px] bg-raised p-7 ring-1 ring-white/[0.05]">
                 <span className="flex size-12 items-center justify-center rounded-full bg-lime text-forest">
-                  <Icon className="size-5" />
+                  <SeasonIcon usual={icon} festive={festive} className="xmas-swing size-5" />
                 </span>
                 <p className="mt-6 text-[13px] font-semibold tracking-[0.06em] text-ink-faint uppercase">Step {i + 1}</p>
                 <h3 className="mt-1 text-[21px] font-semibold tracking-[-0.02em]">{title}</h3>
@@ -134,7 +141,7 @@ export function Landing() {
       {/* Closing */}
       <section className="py-16 sm:py-24">
         <Container>
-          <div className="rounded-[36px] bg-lime px-6 py-14 text-center text-forest sm:px-12 sm:py-20">
+          <div className="snowcap rounded-[36px] bg-lime px-6 py-14 text-center text-forest sm:px-12 sm:py-20">
             <h2 className="mx-auto max-w-2xl text-[clamp(2rem,5vw,3.5rem)] leading-[1.02] font-bold tracking-[-0.04em]">
               Stop guessing. Start counting.
             </h2>
@@ -148,7 +155,9 @@ export function Landing() {
         </Container>
       </section>
 
-      <footer className="pb-10 text-center text-[14px] text-ink-faint">Spendify</footer>
+      <footer className="pb-10 text-center text-[14px] text-ink-faint">
+        Spendify<span className="xmas-only"> wishes you a Merry Christmas</span>
+      </footer>
     </div>
   );
 }
@@ -167,7 +176,7 @@ function Audience({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col rounded-[32px] bg-forest p-8 text-center ring-1 ring-white/[0.06] sm:p-10">
+    <div className="flex flex-col snowcap rounded-[32px] bg-forest p-8 text-center ring-1 ring-white/[0.06] sm:p-10">
       <h3 className="text-[24px] font-semibold tracking-[-0.02em] text-lime">{title}</h3>
       <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-forest-soft">{body}</p>
       <Link href={href} className="mx-auto mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-lime px-5 text-[14px] font-semibold text-forest hover:bg-lime-deep">

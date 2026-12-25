@@ -18,7 +18,9 @@ import type { InflowBucket } from "@/lib/inflow/aggregate";
 import { INFLOW_SOURCES, type InflowSource } from "@/lib/inflow/types";
 import { formatNaira, formatNairaAxis, formatPercent } from "@/lib/money";
 
-import { chartColors } from "@/components/charts/colors";
+import { useChartColors } from "@/components/charts/colors";
+
+import { useChristmas } from "@/components/season/season";
 
 import { sourceLabel } from "./meta";
 
@@ -42,7 +44,8 @@ export function InflowBars({
   focus: InflowSource | null;
   hasPrevious: boolean;
 }) {
-  const c = chartColors;
+  const christmas = useChristmas();
+  const c = useChartColors();
   const SURFACE = c.cloud;
   const GRID = c.hairline;
   const TICK = { fill: c["ink-faint"], fontSize: 13 };
@@ -78,6 +81,12 @@ export function InflowBars({
       <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={300}>
         {mode === "bars" ? (
           <BarChart data={rows} barCategoryGap={rows.length > 16 ? "16%" : "26%"} maxBarSize={56} margin={{ top: 8, right: 4 }}>
+            <defs>
+              <pattern id="candy" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="18" height="18" fill={c.brand} />
+                <rect width="9" height="18" fill="#ffffff" fillOpacity={0.42} />
+              </pattern>
+            </defs>
             {axes}
             <Tooltip
               cursor={{ fill: c.ink, fillOpacity: 0.05 }}
@@ -88,7 +97,7 @@ export function InflowBars({
                 key={key}
                 dataKey={key}
                 stackId="inflow"
-                fill={key === "focus" ? c.brand : c.context}
+                fill={key === "rest" ? c.context : christmas ? "url(#candy)" : c.brand}
                 stroke={SURFACE}
                 strokeWidth={2}
                 animationDuration={700}

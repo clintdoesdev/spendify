@@ -51,7 +51,7 @@ export function OverviewView({ workspace }: { workspace: Workspace }) {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
-          <section className="relative overflow-hidden rounded-[28px] bg-lime p-6 text-forest sm:p-7">
+          <section className="snowcap relative overflow-hidden rounded-[28px] bg-lime p-6 text-forest sm:p-7">
             <span aria-hidden className="absolute -top-16 -right-16 size-48 rounded-full bg-forest/10" />
             <span aria-hidden className="absolute -right-4 -bottom-20 size-44 rounded-full bg-forest/10" />
             <div className="relative">
@@ -74,7 +74,7 @@ export function OverviewView({ workspace }: { workspace: Workspace }) {
               <span className="size-2.5 rounded-full bg-brand" /> Received
             </span>
             <span className="flex items-center gap-2">
-              <span className="size-2.5 rounded-full bg-pebble" /> Spent
+              <span className="size-2.5 rounded-full bg-spent" /> Spent
             </span>
           </div>
           <div className="-mx-2 mt-4">

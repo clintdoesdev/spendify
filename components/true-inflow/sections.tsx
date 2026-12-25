@@ -31,7 +31,7 @@ export function Reconciliation({
   const reasons = EXCLUSION_REASONS.filter((r) => summary.excluded[r].amount > 0);
 
   return (
-    <section className="flex h-full flex-col rounded-[28px] bg-forest p-6 text-white sm:rounded-[36px] sm:p-8">
+    <section className="snowcap flex h-full flex-col rounded-[28px] bg-forest p-6 text-white sm:rounded-[36px] sm:p-8">
       <Eyebrow onForest>How we got there</Eyebrow>
       <p className="mt-3 text-[22px] leading-snug font-bold tracking-[-0.01em] sm:text-[26px]">
         {formatNairaCompact(filtered)} that landed in your accounts was already yours.

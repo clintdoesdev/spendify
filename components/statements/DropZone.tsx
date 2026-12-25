@@ -2,8 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { FileUp, Sparkles } from "lucide-react";
+import { FileUp, Gift, Sparkles } from "lucide-react";
 
+import { SeasonIcon } from "@/components/season/Decor";
+import { CELEBRATE } from "@/components/season/window";
 import { addFiles, addSamples } from "@/lib/statements/store";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +22,7 @@ export function DropZone({ goTo, compact }: { goTo?: string; compact?: boolean }
     try {
       const result = await run();
       setProblems(result.problems);
+      if (result.added) window.dispatchEvent(new Event(CELEBRATE));
       if (result.added && goTo) router.push(goTo);
     } catch {
       setProblems(["Couldn't read that file. Try exporting the statement as CSV again."]);
@@ -42,14 +45,15 @@ export function DropZone({ goTo, compact }: { goTo?: string; compact?: boolean }
           setOver(false);
           if (e.dataTransfer.files.length) take(() => addFiles(e.dataTransfer.files));
         }}
+        data-over={over}
         className={cn(
-          "flex flex-col items-center justify-center rounded-[24px] border-2 border-dashed text-center transition-colors",
+          "dropzone flex flex-col items-center justify-center rounded-[24px] border-2 border-dashed text-center transition-colors",
           compact ? "px-5 py-8" : "px-6 py-12 sm:py-16",
           over ? "border-lime bg-lime/10" : "border-pebble/50 bg-canvas/60"
         )}
       >
         <span className="flex size-14 items-center justify-center rounded-full bg-lime text-forest">
-          <FileUp className="size-6" />
+          <SeasonIcon usual={FileUp} festive={Gift} className="size-6" />
         </span>
         <p className={cn("mt-5 font-semibold tracking-[-0.02em]", compact ? "text-[18px]" : "text-[22px]")}>
           {busy ? "Reading your statements…" : "Drop your bank statements here"}

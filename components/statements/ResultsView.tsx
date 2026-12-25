@@ -6,6 +6,7 @@ import { Plus, Trash2, X } from "lucide-react";
 
 import { OverviewView } from "@/components/overview/OverviewView";
 import { TrueInflowPage } from "@/components/true-inflow/TrueInflowPage";
+import { StringLights } from "@/components/season/Decor";
 import { BankAvatar, Container, Segmented } from "@/components/ui/kit";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { KNOWN_BANKS } from "@/lib/finance/banks";
@@ -22,6 +23,7 @@ export function ResultsView() {
 
   return (
     <div className="min-h-screen pb-24">
+      <StringLights />
       <header className="sticky top-0 z-30 bg-canvas/85 backdrop-blur-xl">
         <Container className="flex h-[76px] items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5" aria-label="Spendify home">
@@ -69,7 +71,7 @@ export function ResultsView() {
               </div>
             )}
 
-            <section aria-label="Your statements" className="rounded-[28px] bg-cloud p-5 ring-1 ring-white/[0.05] sm:p-7">
+            <section aria-label="Your statements" className="snowcap rounded-[28px] bg-cloud p-5 ring-1 ring-white/[0.05] sm:p-7">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-[20px] font-semibold tracking-[-0.02em]">
                   {files.length} statement{files.length === 1 ? "" : "s"} · {workspace.accounts.length} account

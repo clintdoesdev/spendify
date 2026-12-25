@@ -64,6 +64,12 @@ Any static-capable Next.js host works, with no settings: on **Vercel**, import t
 | `npm test` | Unit tests |
 | `npm run lint` · `npm run typecheck` | Code checks |
 
+## Christmas theme
+
+From 24 to 31 December 2026 the site wears a Christmas theme (red and green, snow, lights, a sleigh).
+It follows the visitor's own clock and turns itself off on 1 January, with no redeploy. The dates are in
+`components/season/window.ts` and the colours in `app/christmas.css`.
+
 ## Where things live
 
 ```

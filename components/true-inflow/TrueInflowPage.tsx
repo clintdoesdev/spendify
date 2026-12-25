@@ -16,6 +16,7 @@ import {
   PillButton,
   Segmented,
 } from "@/components/ui/kit";
+import { ChristmasTree } from "@/components/season/Decor";
 import type { Workspace } from "@/lib/statements/workspace";
 import { downloadCsv } from "@/lib/export";
 import { summarize } from "@/lib/inflow/aggregate";
@@ -186,7 +187,8 @@ function TrueInflow({ workspace }: { workspace: Workspace }) {
     <div>
       <div>
         {/* Hero */}
-        <Container className="pt-10 pb-12 sm:pt-14 sm:pb-16">
+        <Container className="relative pt-10 pb-12 sm:pt-14 sm:pb-16">
+          <ChristmasTree className="pointer-events-none absolute top-[124px] right-10 hidden w-[210px] lg:block" />
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <Eyebrow className="flex items-center gap-2 text-ink">
               <span className="size-2 rounded-full bg-brand" /> True Inflow
@@ -374,7 +376,7 @@ function TrueInflow({ workspace }: { workspace: Workspace }) {
 
         {/* Closing panel */}
         <Container>
-          <section className="rounded-[28px] bg-forest px-6 py-12 text-white sm:rounded-[36px] sm:px-12 sm:py-14">
+          <section className="snowcap rounded-[28px] bg-forest px-6 py-12 text-white sm:rounded-[36px] sm:px-12 sm:py-14">
             <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-xl">
                 <Eyebrow onForest>Proof of income</Eyebrow>

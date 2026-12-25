@@ -13,11 +13,11 @@ import {
 
 import type { MonthFlow } from "@/lib/finance/analyze";
 import { monthLabel } from "@/lib/finance/analyze";
-import { chartColors } from "@/components/charts/colors";
+import { useChartColors } from "@/components/charts/colors";
 import { formatNaira, formatNairaAxis } from "@/lib/money";
 
 const RECEIVED = "var(--brand)";
-const SPENT = "var(--pebble)";
+const SPENT = "var(--spent)";
 
 /** Received (brand) next to spent (context), one pair per month. Clicking a month selects it. */
 export function FlowChart({
@@ -29,9 +29,9 @@ export function FlowChart({
   selected: string;
   onSelect: (month: string) => void;
 }) {
-  const c = chartColors;
+  const c = useChartColors();
   const TICK = { fill: c["ink-faint"], fontSize: 13 };
-  const spent = c.pebble;
+  const spent = c.spent;
   return (
     <div className="h-[280px] w-full sm:h-[320px]">
       <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={280}>
